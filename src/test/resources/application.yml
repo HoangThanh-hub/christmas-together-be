@@ -1,0 +1,5 @@
+app:
+  jwt:
+    secret: test-only-jwt-secret-key-with-at-least-32-bytes
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000

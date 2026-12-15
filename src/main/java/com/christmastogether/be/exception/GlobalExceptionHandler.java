@@ -38,6 +38,14 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(code.name(), code.getDefaultMessage(), fieldErrors));
     }
 
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException ex) {
+        ErrorCode code = ex.getErrorCode();
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), ex.getMessage()));
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNotFound(NoResourceFoundException ex) {
         ErrorCode code = ErrorCode.NOT_FOUND;
