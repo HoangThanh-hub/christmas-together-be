@@ -2,9 +2,12 @@ package com.christmastogether.be.controller;
 
 import com.christmastogether.be.common.ApiResponse;
 import com.christmastogether.be.dto.auth.AuthResponse;
+import com.christmastogether.be.dto.auth.GoogleLoginRequest;
 import com.christmastogether.be.dto.auth.LoginRequest;
 import com.christmastogether.be.dto.auth.RefreshTokenRequest;
 import com.christmastogether.be.dto.auth.RegisterRequest;
+import com.christmastogether.be.dto.auth.SetPasswordRequest;
+import com.christmastogether.be.dto.user.UserResponse;
 import com.christmastogether.be.security.UserPrincipal;
 import com.christmastogether.be.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "Authentication", description = "Đăng ký, đăng nhập, làm mới token và đăng xuất")
+@Tag(name = "Authentication", description = "Đăng ký, đăng nhập (Email & Google), liên kết Google, làm mới token và đăng xuất")
 public class AuthController {
 
     private final AuthService authService;
@@ -42,6 +45,35 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
+    }
+
+    @PostMapping("/google")
+    @Operation(summary = "Đăng nhập hoặc đăng ký bằng Google ID Token")
+    public ResponseEntity<ApiResponse<AuthResponse>> loginWithGoogle(
+            @Valid @RequestBody GoogleLoginRequest request
+    ) {
+        AuthResponse response = authService.loginWithGoogle(request);
+        return ResponseEntity.ok(ApiResponse.ok("Đăng nhập Google thành công", response));
+    }
+
+    @PostMapping("/link-google")
+    @Operation(summary = "Liên kết tài khoản Google vào tài khoản hiện tại")
+    public ResponseEntity<ApiResponse<UserResponse>> linkGoogle(
+            @Valid @RequestBody GoogleLoginRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        UserResponse response = authService.linkGoogle(request, principal.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Liên kết tài khoản Google thành công", response));
+    }
+
+    @PostMapping("/set-password")
+    @Operation(summary = "Thiết lập mật khẩu cho tài khoản chỉ dùng Google")
+    public ResponseEntity<ApiResponse<Void>> setPassword(
+            @Valid @RequestBody SetPasswordRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        authService.setPassword(request, principal.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Thiết lập mật khẩu thành công", null));
     }
 
     @PostMapping("/refresh")

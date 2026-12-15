@@ -174,6 +174,67 @@ class AuthAndUserControllerTest {
                 .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
     }
 
+    @Test
+    void googleLoginShouldHandleSuccessInvalidTokenAndEmailConflict() throws Exception {
+        UserResponse user = new UserResponse(2L, "g@example.com", "Google", null, true,
+                UserStatus.ACTIVE, UserRole.USER, Instant.now());
+        when(authService.loginWithGoogle(any()))
+                .thenReturn(AuthResponse.of("jwt-g", "refresh-g", 900, user))
+                .thenThrow(new BusinessException(ErrorCode.INVALID_GOOGLE_TOKEN))
+                .thenThrow(new BusinessException(ErrorCode.EMAIL_ALREADY_REGISTERED));
+
+        mockMvc.perform(post("/api/v1/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idToken\":\"valid-google-id-token\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").value("jwt-g"));
+
+        mockMvc.perform(post("/api/v1/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idToken\":\"invalid-google-id-token\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("INVALID_GOOGLE_TOKEN"));
+
+        mockMvc.perform(post("/api/v1/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idToken\":\"conflict-email-token\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("EMAIL_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void linkGoogleAndSetPasswordShouldRequireAuthAndReturnExpectedStatus() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/link-google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idToken\":\"google-token\"}"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/v1/auth/set-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"newPassword\":\"StrongPass123\"}"))
+                .andExpect(status().isUnauthorized());
+
+        String token = createAccessToken(1L, "user@example.com");
+        UserResponse linkedUser = new UserResponse(1L, "user@example.com", "Thanh", null, false,
+                UserStatus.ACTIVE, UserRole.USER, Instant.now());
+        when(authService.linkGoogle(any(), eq(1L))).thenReturn(linkedUser);
+        doNothing().when(authService).setPassword(any(), eq(1L));
+
+        mockMvc.perform(post("/api/v1/auth/link-google")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idToken\":\"google-token\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        mockMvc.perform(post("/api/v1/auth/set-password")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"newPassword\":\"StrongPass123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
     private String createAccessToken(Long userId, String email) {
         User user = new User();
         ReflectionTestUtils.setField(user, "id", userId);
