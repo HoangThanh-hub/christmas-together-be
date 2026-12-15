@@ -33,27 +33,15 @@ Backend cho ứng dụng cộng đồng **Christmas Together**, xây dựng theo
 CREATE DATABASE christmas_together CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### Bước 2: Thiết lập biến môi trường
+### Bước 2: Tạo tệp `.env`
 
-Tham khảo tệp `.env.example` và nạp các biến môi trường trong terminal (không lưu mật khẩu vào mã nguồn).
+Sao chép tệp `.env.example` thành `.env` (tệp `.env` đã nằm trong `.gitignore`, không bị đẩy lên Git) và điền `DB_USERNAME`, `DB_PASSWORD` MySQL thật trên máy bạn:
 
-**macOS / Linux (zsh / bash):**
 ```bash
-export SPRING_PROFILES_ACTIVE="local"
-export DB_URL="jdbc:mysql://localhost:3306/christmas_together?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-export DB_USERNAME="your_mysql_username"
-export DB_PASSWORD="your_mysql_password"
-export CORS_ALLOWED_ORIGINS="http://localhost:5173"
+cp .env.example .env
 ```
 
-**Windows (PowerShell):**
-```powershell
-$env:SPRING_PROFILES_ACTIVE="local"
-$env:DB_URL="jdbc:mysql://localhost:3306/christmas_together?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-$env:DB_USERNAME="your_mysql_username"
-$env:DB_PASSWORD="your_mysql_password"
-$env:CORS_ALLOWED_ORIGINS="http://localhost:5173"
-```
+Spring Boot đã được cấu hình đọc trực tiếp tệp `.env` qua `spring.config.import: optional:file:.env[.properties]`, nên bạn chỉ cần điền xong là chạy thẳng `./gradlew bootRun` được ngay.
 
 *(Lưu ý về Flyway: Thư mục `src/main/resources/db/migration/` hiện chưa có file `.sql` vì chưa triển khai bảng nghiệp vụ. Khi có file migration đầu tiên `V1__...sql` và chạy `./gradlew bootRun`, Flyway sẽ tự động tạo bảng `flyway_schema_history` để theo dõi lịch sử migration).*
 
