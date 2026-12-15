@@ -1,0 +1,57 @@
+package com.christmastogether.be.exception;
+
+import com.christmastogether.be.common.ApiResponse;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+/**
+ * Bộ xử lý ngoại lệ tập trung cho toàn bộ Controller,
+ * đảm bảo mọi lỗi đều trả về định dạng ApiResponse thống nhất.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Map<String, String>>> handleValidationException(
+            MethodArgumentNotValidException ex) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            String message = error.getDefaultMessage() != null
+                    ? error.getDefaultMessage()
+                    : "Invalid value";
+            fieldErrors.putIfAbsent(error.getField(), message);
+        }
+
+        ErrorCode code = ErrorCode.VALIDATION_ERROR;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), code.getDefaultMessage(), fieldErrors));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNotFound(NoResourceFoundException ex) {
+        ErrorCode code = ErrorCode.NOT_FOUND;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), code.getDefaultMessage()));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
+        log.error("Unhandled exception occurred", ex);
+        ErrorCode code = ErrorCode.INTERNAL_ERROR;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), code.getDefaultMessage()));
+    }
+}
