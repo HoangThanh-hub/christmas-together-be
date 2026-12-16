@@ -93,7 +93,7 @@ public class TreeService {
         Page<Ornament> ornamentPage = ornamentRepository.findByTreeIdOrderByCreatedAtDescIdDesc(
                 tree.getId(), PageRequest.of(0, ORNAMENTS_LIMIT)
         );
-        Page<GreetingCard> cardPage = greetingCardRepository.findByTreeIdOrderByCreatedAtDesc(
+        Page<GreetingCard> cardPage = greetingCardRepository.findByTreeIdOrderByCreatedAtDescIdDesc(
                 tree.getId(), PageRequest.of(0, CARDS_LIMIT)
         );
         Page<Photo> photoPage = photoRepository.findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDesc(

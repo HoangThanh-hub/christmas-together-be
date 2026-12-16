@@ -16,6 +16,7 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này"),
     ACCOUNT_LOCKED(HttpStatus.FORBIDDEN, "Tài khoản đang bị khóa hoặc vô hiệu hóa"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên"),
+    CONFLICT(HttpStatus.CONFLICT, "Xung đột dữ liệu"),
     EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "Email đã được sử dụng"),
     EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "Email đã được đăng ký. Vui lòng đăng nhập và sử dụng chức năng liên kết Google."),
     GOOGLE_ACCOUNT_ALREADY_LINKED(HttpStatus.CONFLICT, "Tài khoản Google này đã được liên kết với người dùng khác"),
