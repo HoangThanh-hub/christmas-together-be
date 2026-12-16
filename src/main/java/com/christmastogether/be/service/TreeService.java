@@ -96,7 +96,7 @@ public class TreeService {
         Page<GreetingCard> cardPage = greetingCardRepository.findByTreeIdOrderByCreatedAtDescIdDesc(
                 tree.getId(), PageRequest.of(0, CARDS_LIMIT)
         );
-        Page<Photo> photoPage = photoRepository.findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDesc(
+        Page<Photo> photoPage = photoRepository.findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDescIdDesc(
                 tree.getId(), PhotoUsageType.GARLAND, PageRequest.of(0, GARLAND_PHOTOS_LIMIT)
         );
 

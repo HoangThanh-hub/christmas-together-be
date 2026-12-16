@@ -131,7 +131,7 @@ class TreeServiceTest {
                 .thenReturn(new PageImpl<>(List.of(ornament)));
         when(greetingCardRepository.findByTreeIdOrderByCreatedAtDescIdDesc(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(card)));
-        when(photoRepository.findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDesc(
+        when(photoRepository.findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDescIdDesc(
                 eq(1L), eq(PhotoUsageType.GARLAND), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(garlandPhoto)));
 

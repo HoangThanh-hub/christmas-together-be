@@ -21,6 +21,8 @@ public enum ErrorCode {
     EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "Email đã được đăng ký. Vui lòng đăng nhập và sử dụng chức năng liên kết Google."),
     GOOGLE_ACCOUNT_ALREADY_LINKED(HttpStatus.CONFLICT, "Tài khoản Google này đã được liên kết với người dùng khác"),
     GOOGLE_AUTH_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình Google Client ID trên hệ thống"),
+    STORAGE_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình dịch vụ lưu trữ ảnh trên hệ thống"),
+    STORAGE_ERROR(HttpStatus.BAD_GATEWAY, "Không thể xử lý lưu trữ ảnh, vui lòng thử lại"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Đã xảy ra lỗi hệ thống");
 
     private final HttpStatus status;
