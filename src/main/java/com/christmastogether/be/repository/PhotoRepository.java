@@ -11,8 +11,21 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PhotoRepository extends JpaRepository<Photo, Long> {
 
     @EntityGraph(attributePaths = {"user"})
-    Page<Photo> findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDesc(
+    Page<Photo> findByTreeIdAndUsageTypeOrderByDisplayOrderAscCreatedAtDescIdDesc(
             Long treeId,
+            PhotoUsageType usageType,
+            Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = {"user"})
+    Optional<Photo> findWithUserById(Long id);
+
+    @EntityGraph(attributePaths = {"user"})
+    Page<Photo> findByUserIdOrderByCreatedAtDescIdDesc(Long userId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user"})
+    Page<Photo> findByUserIdAndUsageTypeOrderByCreatedAtDescIdDesc(
+            Long userId,
             PhotoUsageType usageType,
             Pageable pageable
     );
@@ -20,4 +33,6 @@ public interface PhotoRepository extends JpaRepository<Photo, Long> {
     Optional<Photo> findByIdAndUserId(Long id, Long userId);
 
     boolean existsByStorageKey(String storageKey);
+
+    long countByTreeIdAndUsageType(Long treeId, PhotoUsageType usageType);
 }

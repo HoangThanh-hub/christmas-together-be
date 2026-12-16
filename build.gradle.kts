@@ -27,6 +27,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-mysql")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    implementation(platform("software.amazon.awssdk:bom:2.31.12"))
+    implementation("software.amazon.awssdk:s3")
+    implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
 
     runtimeOnly("com.mysql:mysql-connector-j")
 

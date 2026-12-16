@@ -13,6 +13,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -63,6 +65,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(code.getStatus())
                 .body(ApiResponse.error(code.name(), "Thiếu tham số bắt buộc: " + ex.getParameterName()));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMissingPart(MissingServletRequestPartException ex) {
+        ErrorCode code = ErrorCode.BAD_REQUEST;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), "Thiếu tệp hoặc dữ liệu tải lên: " + ex.getRequestPartName()));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        ErrorCode code = ErrorCode.VALIDATION_ERROR;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), "Dung lượng tệp vượt quá giới hạn cho phép"));
     }
 
     @ExceptionHandler(BusinessException.class)
