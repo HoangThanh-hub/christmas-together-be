@@ -90,7 +90,7 @@ public class TreeService {
     public TreeResponse getTree() {
         SharedTree tree = findActiveMainTree();
 
-        Page<Ornament> ornamentPage = ornamentRepository.findByTreeIdOrderByCreatedAtDesc(
+        Page<Ornament> ornamentPage = ornamentRepository.findByTreeIdOrderByCreatedAtDescIdDesc(
                 tree.getId(), PageRequest.of(0, ORNAMENTS_LIMIT)
         );
         Page<GreetingCard> cardPage = greetingCardRepository.findByTreeIdOrderByCreatedAtDesc(
