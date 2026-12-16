@@ -10,7 +10,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface GreetingCardRepository extends JpaRepository<GreetingCard, Long> {
 
     @EntityGraph(attributePaths = {"user", "photo"})
-    Page<GreetingCard> findByTreeIdOrderByCreatedAtDesc(Long treeId, Pageable pageable);
+    Page<GreetingCard> findByTreeIdOrderByCreatedAtDescIdDesc(Long treeId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user", "photo"})
+    Optional<GreetingCard> findWithUserAndPhotoById(Long id);
 
     Optional<GreetingCard> findByIdAndUserId(Long id, Long userId);
 
