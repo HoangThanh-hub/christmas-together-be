@@ -127,7 +127,7 @@ class TreeServiceTest {
         garlandPhoto.setCaption("Winter 2026");
 
         when(sharedTreeRepository.findByCode(TreeService.MAIN_TREE_CODE)).thenReturn(Optional.of(tree));
-        when(ornamentRepository.findByTreeIdOrderByCreatedAtDesc(eq(1L), any(Pageable.class)))
+        when(ornamentRepository.findByTreeIdOrderByCreatedAtDescIdDesc(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(ornament)));
         when(greetingCardRepository.findByTreeIdOrderByCreatedAtDesc(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(card)));

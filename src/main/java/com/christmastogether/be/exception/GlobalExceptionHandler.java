@@ -6,10 +6,13 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -36,6 +39,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(code.getStatus())
                 .body(ApiResponse.error(code.name(), code.getDefaultMessage(), fieldErrors));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnreadableMessage(HttpMessageNotReadableException ex) {
+        ErrorCode code = ErrorCode.BAD_REQUEST;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), "Dữ liệu JSON không hợp lệ hoặc sai định dạng"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        ErrorCode code = ErrorCode.BAD_REQUEST;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), "Tham số không hợp lệ: " + ex.getName()));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMissingParam(MissingServletRequestParameterException ex) {
+        ErrorCode code = ErrorCode.BAD_REQUEST;
+        return ResponseEntity
+                .status(code.getStatus())
+                .body(ApiResponse.error(code.name(), "Thiếu tham số bắt buộc: " + ex.getParameterName()));
     }
 
     @ExceptionHandler(BusinessException.class)

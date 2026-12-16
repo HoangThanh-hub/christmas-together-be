@@ -10,7 +10,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface OrnamentRepository extends JpaRepository<Ornament, Long> {
 
     @EntityGraph(attributePaths = {"user"})
-    Page<Ornament> findByTreeIdOrderByCreatedAtDesc(Long treeId, Pageable pageable);
+    Page<Ornament> findByTreeIdOrderByCreatedAtDescIdDesc(Long treeId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user", "tree"})
+    Optional<Ornament> findWithUserById(Long id);
 
     Optional<Ornament> findByIdAndUserId(Long id, Long userId);
 
