@@ -126,7 +126,7 @@ class PhotoServiceTest {
         when(sharedTreeRepository.findByCode(TreeService.MAIN_TREE_CODE)).thenReturn(Optional.of(mainTree));
         when(objectStorageService.uploadObject(anyString(), any(), eq("image/png")))
                 .thenReturn("https://cdn.example.com/photos/garland/x.png");
-        when(treeService.incrementSyncVersion("PHOTO_GARLAND_ADDED")).thenReturn(5L);
+        when(treeService.incrementSyncVersion("PHOTO_CREATED")).thenReturn(5L);
         when(photoRepository.saveAndFlush(any(Photo.class))).thenAnswer(inv -> {
             Photo p = inv.getArgument(0);
             ReflectionTestUtils.setField(p, "id", 100L);
@@ -140,7 +140,7 @@ class PhotoServiceTest {
         assertEquals(PhotoUsageType.GARLAND, response.photo().usageType());
         assertEquals(5L, response.syncVersion());
         assertEquals(16, response.photo().width());
-        verify(treeService, times(1)).incrementSyncVersion("PHOTO_GARLAND_ADDED");
+        verify(treeService, times(1)).incrementSyncVersion("PHOTO_CREATED");
     }
 
     @Test
@@ -170,7 +170,7 @@ class PhotoServiceTest {
         when(sharedTreeRepository.findByCode(TreeService.MAIN_TREE_CODE)).thenReturn(Optional.of(mainTree));
         when(objectStorageService.uploadObject(anyString(), any(), eq("image/png")))
                 .thenReturn("https://cdn.example.com/photos/garland/x.png");
-        when(treeService.incrementSyncVersion("PHOTO_GARLAND_ADDED")).thenReturn(5L);
+        when(treeService.incrementSyncVersion("PHOTO_CREATED")).thenReturn(5L);
         when(photoRepository.saveAndFlush(any(Photo.class))).thenThrow(new IllegalStateException("DB error"));
 
         assertThrows(IllegalStateException.class, () ->
@@ -184,7 +184,7 @@ class PhotoServiceTest {
         Photo photo = createPhoto(50L, activeUser, PhotoUsageType.GARLAND, "photos/garland/50.png");
         when(userRepository.findById(1L)).thenReturn(Optional.of(activeUser));
         when(photoRepository.findWithUserById(50L)).thenReturn(Optional.of(photo));
-        when(treeService.incrementSyncVersion("PHOTO_GARLAND_DELETED")).thenReturn(11L);
+        when(treeService.incrementSyncVersion("PHOTO_DELETED")).thenReturn(11L);
 
         PhotoDeleteResponse response = photoService.deletePhoto(50L, 1L);
 

@@ -106,7 +106,7 @@ public class PhotoService {
                 Long syncVersion = null;
                 if (usageType == PhotoUsageType.GARLAND) {
                     // Khóa MAIN_TREE trước khi lưu ảnh GARLAND (lock-before-write)
-                    syncVersion = treeService.incrementSyncVersion("PHOTO_GARLAND_ADDED");
+                    syncVersion = treeService.incrementSyncVersion("PHOTO_CREATED");
                 }
 
                 SharedTree mainTree = requireActiveMainTree();
@@ -174,7 +174,7 @@ public class PhotoService {
             Long syncVersion = null;
 
             if (photo.getUsageType() == PhotoUsageType.GARLAND) {
-                syncVersion = treeService.incrementSyncVersion("PHOTO_GARLAND_DELETED");
+                syncVersion = treeService.incrementSyncVersion("PHOTO_DELETED");
                 photoRepository.delete(photo);
             } else {
                 var linkedCardOpt = greetingCardRepository.findByPhotoId(photoId);
